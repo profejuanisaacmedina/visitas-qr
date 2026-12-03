@@ -1,6 +1,6 @@
 import { ArrowRight, CheckCircle2, Loader2, Mail, MapPin, MessageCircle } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
-import { Turnstile } from '../components/Turnstile'
+import { useRef, useState, type FormEvent } from 'react'
+import { Turnstile, type TurnstileHandle } from '../components/Turnstile'
 import { CONTACTO } from './datos'
 
 const campo = 'w-full rounded-lg border border-white/15 bg-white/5 px-3.5 py-2.5 text-[15px] text-white placeholder:text-marca-200/50 focus:border-cian focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-cian/25'
@@ -10,9 +10,8 @@ export default function Contacto() {
   const [f, setF] = useState({ name: '', email: '', org: '', phone: '', message: '', website: '' })
   const [estado, setEstado] = useState<'' | 'enviando' | 'enviado' | 'correo' | 'error'>('')
   const [error, setError] = useState('')
-  const [token, setToken] = useState('')
+  const turnstile = useRef<TurnstileHandle>(null)
   const [botFallo, setBotFallo] = useState(false)
-  const [reinicio, setReinicio] = useState(0)
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
 
   /** Respaldo: abre la aplicación de correo con el mensaje listo. */
@@ -24,15 +23,14 @@ export default function Contacto() {
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
-    if (!token) {
-      if (botFallo) return abrirCorreo()
-      setEstado('error'); setError('Espera un momento: estamos verificando que no eres un robot.')
-      return
-    }
+    // Si la verificación no carga (bloqueador, sin conexión…), se usa la aplicación de correo
+    if (botFallo || !turnstile.current) return abrirCorreo()
     setEstado('enviando'); setError('')
+    // El reto de Cloudflare se resuelve al enviar; el CRM valida el token con siteverify
+    let token: string
+    try { token = await turnstile.current.getToken() } catch (err) { setEstado('error'); setError((err as Error).message); return }
     try {
       const r = await fetch('/api/contacto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, turnstileToken: token }) })
-      setReinicio((n) => n + 1) // el token ya se usó
       const j = await r.json().catch(() => null)
       if (r.ok && j?.ok) { setEstado('enviado'); setF((x) => ({ ...x, message: '' })); return }
       if (j?.error && r.status < 500) { setEstado('error'); setError(j.error); return }
@@ -90,7 +88,7 @@ export default function Contacto() {
               <div className="absolute -left-[9999px] size-px overflow-hidden" aria-hidden="true">
                 <label>Sitio web<input tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} /></label>
               </div>
-              <Turnstile action="contacto" theme="dark" onToken={(t) => { setToken(t); if (t) setBotFallo(false) }} onError={() => setBotFallo(true)} resetKey={reinicio} />
+              <Turnstile ref={turnstile} action="contacto" theme="dark" onError={() => setBotFallo(true)} />
               <button disabled={estado === 'enviando'} className="degradado flex w-full items-center justify-center gap-2 rounded-lg py-3 font-semibold shadow-lg shadow-marca-700/30 transition hover:brightness-110 disabled:opacity-60">
                 {estado === 'enviando' ? <><Loader2 className="size-4 animate-spin" />Enviando…</> : <>Enviar mensaje <ArrowRight className="size-4" /></>}
               </button>

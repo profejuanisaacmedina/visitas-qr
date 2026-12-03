@@ -1,8 +1,8 @@
 import { CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { DEMO } from '../../shared/planes'
-import { Turnstile } from '../components/Turnstile'
+import { Turnstile, type TurnstileHandle } from '../components/Turnstile'
 import { api } from '../lib/api'
 import { useSesion } from '../lib/sesion'
 import { botonPrincipal, CampoLinea, DisenoAcceso, ErrorTexto } from './Entrar'
@@ -16,24 +16,24 @@ export default function Registrarse() {
   const [ver, setVer] = useState(false)
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
-  const [token, setToken] = useState('')
+  const turnstile = useRef<TurnstileHandle>(null)
   const [botFallo, setBotFallo] = useState(false)
-  const [reinicio, setReinicio] = useState(0)
   useEffect(() => { if (yo) navegar('/app', { replace: true }) }, [yo, navegar])
   const set = (k: keyof typeof d) => (e: { target: { value: string } }) => setD({ ...d, [k]: e.target.value })
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
     if (!acepta) return setError('Debes aceptar los términos del servicio y la política de privacidad.')
-    if (!token && !botFallo) return setError('Espera un momento: estamos verificando que no eres un robot.')
     setEnviando(true); setError('')
     try {
-      await api.post('/cuenta/registrarse', { ...d, acepta, turnstileToken: token || undefined })
+      // El reto de Cloudflare se resuelve al enviar; el servidor valida el token con siteverify.
+      // Si el widget no cargó, se envía sin token y el servidor decide (lo exige si Turnstile está activo).
+      const turnstileToken = !botFallo && turnstile.current ? await turnstile.current.getToken() : undefined
+      await api.post('/cuenta/registrarse', { ...d, acepta, turnstileToken })
       await recargar()
       navegar('/app/registro', { replace: true })
     } catch (err) {
       setError((err as Error).message)
-      setReinicio((n) => n + 1) // el token ya se usó
     } finally { setEnviando(false) }
   }
 
@@ -69,7 +69,7 @@ export default function Registrarse() {
               y confirmo que mi organización informará a sus visitantes del tratamiento de sus datos (Ley 81 de 2019).
             </span>
           </label>
-          <Turnstile action="registro" onToken={(t) => { setToken(t); if (t) setBotFallo(false) }} onError={() => setBotFallo(true)} resetKey={reinicio} theme="light" />
+          <Turnstile ref={turnstile} action="registro" onError={() => setBotFallo(true)} theme="light" />
         </div>
         <div className="mt-6 space-y-3">
           {error && <ErrorTexto>{error}</ErrorTexto>}
