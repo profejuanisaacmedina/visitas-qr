@@ -1,0 +1,55 @@
+# Visitas-QR · sitio comercial (landing + registro de cuentas) y sistema de visitas en la nube.
+# Un solo Worker sirve el frontend (dist/) y la API (/api/*) con Hono + D1 (datos) + R2 (fotos).
+name = "visitas-qr"
+main = "worker/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Dominio: subdominio de mytics-ai.com (la zona ya está en Cloudflare). Si se compra un dominio propio
+# (p. ej. visitas-qr.com), agrégalo aquí y actualiza APP_ORIGIN.
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "visitas-qr.mytics-ai.com", custom_domain = true }]
+
+[vars]
+APP_ORIGIN = "https://visitas-qr.mytics-ai.com"
+# Cloudflare Turnstile: el mismo widget del sitio y del CRM. Debe tener autorizado mytics-ai.com
+# (cubre los subdominios) o el dominio propio de Visitas-QR. La clave secreta es el secreto
+# TURNSTILE_SECRET_KEY (wrangler secret put TURNSTILE_SECRET_KEY).
+TURNSTILE_SITE_KEY = "0x4AAAAAAGXQ78Agqhhql4To"
+# Horas que dura una sesión
+SESION_HORAS = "12"
+# Hora de Panamá a la que el cron da salida automática a las visitas abiertas (ver [triggers])
+SALIDA_AUTOMATICA = "23:55"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+# Todo pasa por el Worker para agregar las cabeceras de seguridad
+run_worker_first = true
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "visitas-qr"
+# Reemplaza por el id que devuelve: npx wrangler d1 create visitas-qr
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Fotos de los visitantes (privadas: solo se entregan por la API con sesión)
+[[r2_buckets]]
+binding = "FOTOS"
+bucket_name = "visitas-qr-fotos"
+
+# Formulario de contacto, cuentas demo y solicitudes de plan → CRM (admin.mytics-ai.com, Worker "mytics-admin")
+[[services]]
+binding = "LEADS"
+service = "mytics-admin"
+entrypoint = "LeadsService"
+
+# Salida automática: 04:55 UTC = 23:55 de Panamá. También limpia sesiones vencidas.
+[triggers]
+crons = ["55 4 * * *"]

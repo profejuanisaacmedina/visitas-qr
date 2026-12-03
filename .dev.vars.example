@@ -1,0 +1,5 @@
+# Copia este archivo como .dev.vars para `npm run dev:api` (wrangler dev). No lo subas al repositorio.
+# Sin TURNSTILE_SECRET_KEY no se exige la verificación contra bots (útil en local).
+# TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+# Permite el origen de Vite (http://localhost:5175) en las escrituras.
+DESARROLLO=true

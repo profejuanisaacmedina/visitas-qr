@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/lexend";
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Lexend Variable", "Lexend", "Inter Variable", system-ui, sans-serif;
+  /* Azul real de MyTics AI (botones, enlaces, foco) */
+  --color-marca-50: #eef4ff;
+  --color-marca-100: #dbe6ff;
+  --color-marca-200: #bfd3ff;
+  --color-marca-300: #93b4fd;
+  --color-marca-400: #6090fa;
+  --color-marca-500: #3b6cf6;
+  --color-marca-600: #2551eb;
+  --color-marca-700: #1d3fd8;
+  --color-marca-800: #1e35af;
+  --color-marca-900: #1e328a;
+  --color-marca-950: #0a1450;
+  --color-cian: #22d3ee;
+  --color-violeta: #7c3aed;
+  --color-noche: #060918;
+}
+
+html, body, #root { min-height: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body { @apply bg-slate-50 text-slate-800 antialiased; }
+
+.degradado { background-image: linear-gradient(120deg, #22d3ee 0%, #2563eb 50%, #7c3aed 100%); }
+.texto-degradado {
+  background-image: linear-gradient(90deg, #22d3ee 0%, #2f6bff 45%, #a855f7 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.rejilla {
+  background-image: linear-gradient(rgba(110, 140, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110, 140, 255, 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@media print {
+  .no-imprimir { display: none !important; }
+  main { padding: 0 !important; }
+}
+
+@keyframes escaneo { 0%, 100% { top: 8%; } 50% { top: 88%; } }
+@keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
