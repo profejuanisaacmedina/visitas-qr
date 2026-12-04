@@ -47,7 +47,8 @@ export const tokenAleatorio = (bytes = 32) => b64url(crypto.getRandomValues(new 
 export async function sha256(t: string) {
   return b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(t))))
 }
-function igualSeguro(a: string, b: string) {
+/** Compara en tiempo constante (contraseñas, códigos). */
+export function igualSeguro(a: string, b: string) {
   const x = enc.encode(a)
   const y = enc.encode(b)
   let dif = x.length ^ y.length

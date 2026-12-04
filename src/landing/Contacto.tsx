@@ -1,13 +1,20 @@
 import { ArrowRight, CheckCircle2, Loader2, Mail, MapPin, MessageCircle } from 'lucide-react'
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Turnstile, type TurnstileHandle } from '../components/Turnstile'
-import { CONTACTO } from './datos'
+import { cn } from '../components/ui'
+import { CONTACTO, MODALIDADES, type Modalidad } from './datos'
 
 const campo = 'w-full rounded-lg border border-white/15 bg-white/5 px-3.5 py-2.5 text-[15px] text-white placeholder:text-marca-200/50 focus:border-cian focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-cian/25'
 
 /** Formulario de contacto: llega al CRM de MyTics AI (admin.mytics-ai.com) como prospecto de Visitas-QR. */
 export default function Contacto() {
-  const [f, setF] = useState({ name: '', email: '', org: '', phone: '', message: '', website: '' })
+  const [f, setF] = useState({ name: '', email: '', org: '', phone: '', message: '', website: '', modalidad: '' as Modalidad | '' })
+  // Los botones «Solicitar propuesta» de la landing eligen la modalidad
+  useEffect(() => {
+    const f = (e: Event) => setF((x) => ({ ...x, modalidad: (e as CustomEvent<Modalidad>).detail }))
+    window.addEventListener('vqr:modalidad', f)
+    return () => window.removeEventListener('vqr:modalidad', f)
+  }, [])
   const [estado, setEstado] = useState<'' | 'enviando' | 'enviado' | 'correo' | 'error'>('')
   const [error, setError] = useState('')
   const turnstile = useRef<TurnstileHandle>(null)
@@ -16,7 +23,8 @@ export default function Contacto() {
 
   /** Respaldo: abre la aplicación de correo con el mensaje listo. */
   const abrirCorreo = () => {
-    const cuerpo = [`Nombre: ${f.name}`, `Correo: ${f.email}`, f.org && `Organización: ${f.org}`, f.phone && `Teléfono: ${f.phone}`, '', f.message].filter((x) => x !== '').join('\n')
+    const modalidad = MODALIDADES.find((m) => m.id === f.modalidad)?.texto
+    const cuerpo = [`Nombre: ${f.name}`, `Correo: ${f.email}`, f.org && `Organización: ${f.org}`, f.phone && `Teléfono: ${f.phone}`, modalidad && `Modalidad: ${modalidad}`, '', f.message].filter((x) => x !== '').join('\n')
     window.location.href = `mailto:${CONTACTO.correo}?subject=${encodeURIComponent(`[Visitas-QR] ${f.org || f.name}`)}&body=${encodeURIComponent(cuerpo)}`
     setEstado('correo')
   }
@@ -47,7 +55,7 @@ export default function Contacto() {
           <p className="text-sm font-semibold uppercase tracking-widest text-cian">Contacto</p>
           <h2 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">Hablemos de tu recepción</h2>
           <p className="mt-5 text-lg leading-relaxed text-marca-100">
-            ¿Varias sedes, muchos visitantes al día o necesitas etiquetas impresas? Cuéntanos cómo trabajan y te preparamos una propuesta y una demostración para tu equipo.
+            ¿Varias sedes, muchos visitantes al día o prefieres instalarlo en tus servidores con Directorio Activo y etiquetas impresas? Cuéntanos cómo trabajan y te preparamos una propuesta y una demostración para tu equipo.
           </p>
           <ul className="mt-8 space-y-4 text-marca-100">
             <li className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-white/10"><Mail className="size-5 text-cian" /></span>
@@ -81,6 +89,18 @@ export default function Contacto() {
                 <label className="block"><span className="mb-1.5 block text-sm font-medium text-marca-100">Teléfono (opcional)</span>
                   <input type="tel" autoComplete="tel" className={campo} value={f.phone} onChange={set('phone')} /></label>
               </div>
+              <fieldset>
+                <legend className="mb-1.5 block text-sm font-medium text-marca-100">¿Qué modalidad te interesa?</legend>
+                <div className="flex flex-wrap gap-2">
+                  {MODALIDADES.map((m) => (
+                    <label key={m.id} className={cn('cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition',
+                      f.modalidad === m.id ? 'border-cian bg-cian/15 font-semibold text-white' : 'border-white/15 bg-white/5 text-marca-100 hover:border-white/30')}>
+                      <input type="radio" name="modalidad" value={m.id} className="sr-only" checked={f.modalidad === m.id}
+                        onChange={() => setF({ ...f, modalidad: m.id })} />{m.texto}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <label className="block"><span className="mb-1.5 block text-sm font-medium text-marca-100">¿Qué necesitas?</span>
                 <textarea required rows={4} className={campo} value={f.message} onChange={set('message')}
                   placeholder="Ej.: Tenemos 2 sedes y recibimos unas 80 visitas al día. Queremos una demostración." /></label>
