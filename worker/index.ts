@@ -91,6 +91,7 @@ async function salidaAutomatica(env: Env) {
   if (n) await ejecutar(env.DB, 'insert into auditoria (fecha, accion, detalle) values (?, ?, ?)', ya, 'salida_automatica', JSON.stringify({ visitas: n }))
   await ejecutar(env.DB, 'delete from sesiones where expira < ?', new Date().toISOString())
   await ejecutar(env.DB, 'delete from limites where reinicia < ?', Date.now())
+  await ejecutar(env.DB, 'delete from registros_pendientes where expira < ?', Date.now() - 86_400_000)
   console.log(`[CRON] ${ya} · salida automática de ${n} visita(s)`)
 }
 

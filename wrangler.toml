@@ -21,6 +21,9 @@ TURNSTILE_SITE_KEY = "0x4AAAAAAGXQ78Agqhhql4To"
 SESION_HORAS = "12"
 # Hora de Panamá a la que el cron da salida automática a las visitas abiertas (ver [triggers])
 SALIDA_AUTOMATICA = "23:55"
+# Remitente de los correos (código de verificación al crear una cuenta). Debe ser de un dominio verificado en
+# Resend; la clave es el secreto RESEND_API_KEY (wrangler secret put RESEND_API_KEY; puede ser la misma del CRM).
+CORREO_REMITENTE = "Visitas-QR <no-reply@mytics-ai.com>"
 
 [assets]
 directory = "./dist"
@@ -36,7 +39,7 @@ enabled = true
 binding = "DB"
 database_name = "visitas-qr"
 # Reemplaza por el id que devuelve: npx wrangler d1 create visitas-qr
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "2c9615a0-edae-4fc4-b59a-e1dd6bd26e80"
 migrations_dir = "migrations"
 
 # Fotos de los visitantes (privadas: solo se entregan por la API con sesión)

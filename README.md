@@ -3,7 +3,7 @@
 Versión comercial (multi-empresa) del sistema de registro de visitas. Incluye:
 
 - **Landing promocional** (`/`) con planes, preguntas frecuentes y formulario de contacto que entra al CRM de `admin.mytics-ai.com`.
-- **Registro de cuentas** (`/registrarse`): cada cliente crea su organización con el **plan Demo**.
+- **Registro de cuentas** (`/registrarse`): cada cliente crea su organización con el **plan Demo**, después de confirmar su correo con un código de 6 dígitos.
 - **Aplicación** (`/app`): registro de visitas, dashboard, usuarios, sedes y catálogos, exportación, etiquetas con QR.
 - **Plataforma** (`/app/plataforma`): consola de MyTics AI (solo superadmin) para activar planes, suspender cuentas, ajustar límites y restablecer contraseñas.
 
@@ -17,11 +17,27 @@ Versión comercial (multi-empresa) del sistema de registro de visitas. Incluye:
 | CRM | Service binding `LEADS` → `mytics-admin` / `LeadsService` (`submit`, `trial`, `upgrade`) |
 | Salida automática | Cron diario `55 4 * * *` (23:55 hora de Panamá) |
 | Anti-bots | Turnstile (registro verificado aquí, contacto verificado por el CRM) |
+| Correo | Resend (código de verificación del registro) |
 
 Flujo con el CRM:
 - **Formulario de contacto** → empresa + contacto + oportunidad "Visitas-QR" + actividad, con aviso por correo.
 - **Cuenta demo creada** → misma oportunidad, con la nota "Creó una cuenta demo en Visitas-QR".
 - **"Solicitar el plan completo"** (desde *Mi plan*) → tarea pendiente "Activar el plan completo de Visitas-QR".
+
+## Registro con verificación del correo
+
+1. La persona llena sus datos. El servidor valida Turnstile y la contraseña, y comprueba que el correo no tenga cuenta.
+   Guarda el registro **pendiente** (tabla `registros_pendientes`, con el hash de la contraseña) y envía un código de 6 dígitos.
+2. Con el código correcto se crean la organización, la sede, los catálogos y el administrador, se abre la sesión
+   y se avisa al CRM. Antes de eso no existe ninguna cuenta.
+
+Reglas (en `CODIGO`, [worker/rutas/cuenta.ts](worker/rutas/cuenta.ts)):
+- El código vence en 15 minutos.
+- Con 5 códigos equivocados se anula el registro pendiente.
+- Hay 60 s de espera entre reenvíos y como máximo 5 correos por registro.
+- Además hay límites por IP y por correo.
+- Los registros vencidos se borran en el cron diario.
+- El código se guarda como hash y se consume de forma atómica: no se puede reutilizar.
 
 ## Planes
 
@@ -31,7 +47,9 @@ Flujo con el CRM:
 | Visitas | Hasta 100 | Sin límite |
 | Consulta de visitas | Últimos 7 días, máx. 25 por lista | Todo el historial, con filtros |
 | Usuarios / sedes | 1 / 1 | Según lo contratado (`max_usuarios`, `max_sedes`; vacío = sin límite) |
-| Dashboard, exportación, eliminar visitas, etiquetas QR, usuarios, catálogos | — | ✓ |
+| Dashboard, exportación, eliminar visitas, usuarios, catálogos | — | ✓ |
+
+**Instalación local** (on-premise, el sistema original `visitas`). Es la única modalidad con **Directorio Activo** y **impresión automática de etiquetas con QR en Impresora de Etiquetas**, incluida la salida por QR. La landing la ofrece como tercera opción: su botón y el formulario de contacto envían la modalidad elegida al CRM. En la nube, la función `etiquetas` está fuera del plan completo.
 
 Los límites viven en [shared/planes.ts](shared/planes.ts). El servidor los aplica con el middleware `requiere(funcion)`, que responde 402.
 
@@ -51,7 +69,7 @@ npm run dev                            # sitio en http://localhost:5175
 ```
 
 En local el CRM no está disponible:
-- El registro funciona, pero sin avisar al CRM.
+- El registro funciona, pero sin avisar al CRM. Sin `RESEND_API_KEY`, el código de verificación aparece en la consola de `npm run dev:api`.
 - El formulario de contacto ofrece enviar el mensaje por correo.
 
 Turnstile usa la clave de prueba.
@@ -67,7 +85,7 @@ Turnstile usa la clave de prueba.
    npx wrangler d1 create visitas-qr
    npx wrangler r2 bucket create visitas-qr-fotos
    ```
-3. **Aplicar el esquema**:
+3. **Aplicar el esquema** (todas las migraciones de `migrations/`):
    ```bash
    npm run db:migrate
    ```
@@ -77,12 +95,17 @@ Turnstile usa la clave de prueba.
      ```bash
      npx wrangler secret put TURNSTILE_SECRET_KEY
      ```
-5. **Desplegar**:
+5. **Configurar el correo** (Resend). El dominio del remitente (`CORREO_REMITENTE` en [wrangler.toml](wrangler.toml), por defecto `no-reply@mytics-ai.com`) debe estar verificado en Resend. Puedes usar la misma clave del CRM:
+   ```bash
+   npx wrangler secret put RESEND_API_KEY
+   ```
+   Sin esta clave, en producción nadie puede crear una cuenta.
+6. **Desplegar**:
    ```bash
    npm run deploy
    ```
    El dominio `visitas-qr.mytics-ai.com` se crea solo, como custom domain. Si cambias el dominio, actualiza también `routes` y `APP_ORIGIN`.
-6. **Crear el superadmin en producción**. La contraseña se pide en la terminal y no se guarda.
+7. **Crear el superadmin en producción**. La contraseña se pide en la terminal y no se guarda.
    ```bash
    npm run superadmin -- --usuario jimedina --nombre "Juan Medina" --correo tu@correo.com --remote
    ```

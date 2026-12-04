@@ -21,6 +21,9 @@ export interface Env {
   TURNSTILE_SECRET_KEY?: string
   SESION_HORAS?: string
   SALIDA_AUTOMATICA?: string
+  /** Resend: clave (secreto) y remitente de los correos (código de verificación del registro). */
+  RESEND_API_KEY?: string
+  CORREO_REMITENTE?: string
   /** Solo en .dev.vars: acepta el origen de Vite y cookies sin Secure. */
   DESARROLLO?: string
 }

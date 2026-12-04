@@ -102,7 +102,7 @@ export default function Layout() {
   const menu = (compacto: boolean) => (
     <nav className="flex h-full flex-col" aria-label="Menú principal">
       <Link to="/app" className={cn('flex items-center py-5', compacto ? 'justify-center px-2' : 'px-5')}>
-        {compacto ? <img src="/marca/logo.svg" alt="Visitas-QR" className="size-10" /> : <Marca claro />}
+        {compacto ? <img src="/marca/logo-claro.svg" alt="Visitas-QR" className="size-10" /> : <Marca claro />}
       </Link>
       {!compacto && yo && (
         <div className="mx-3 mb-2 rounded-lg bg-white/5 px-3 py-2">

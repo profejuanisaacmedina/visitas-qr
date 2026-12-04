@@ -1,4 +1,4 @@
-import { Building2, CalendarClock, CheckCircle2, ClipboardList, Crown, Send, Users } from 'lucide-react'
+import { Building2, CalendarClock, CheckCircle2, ClipboardList, Crown, Send, Server, Users } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { COMPARATIVA, NOMBRE_PLAN, type Plan } from '../../shared/planes'
 import { ValorPlan } from '../components/ValorPlan'
@@ -52,7 +52,7 @@ export default function MiPlan() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {COMPARATIVA.map((f) => (
+                {COMPARATIVA.filter((f) => !f.soloLocal).map((f) => (
                   <tr key={f.texto}>
                     <td className="px-5 py-2.5 text-slate-700">{f.texto}</td>
                     <td className={cn('px-3 py-2.5 text-center', demo && 'bg-slate-50/70')}><ValorPlan v={f.demo} /></td>
@@ -75,6 +75,11 @@ export default function MiPlan() {
                 <a className="font-medium text-marca-700 hover:underline" href="https://wa.me/50761864439" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
             </Tarjeta>
           )}
+          <Tarjeta titulo={<span className="inline-flex items-center gap-2"><Server className="size-4 text-marca-700" />Instalación local</span>}>
+            <p className="text-sm text-slate-600">¿Necesitas que tu personal entre con su cuenta de Windows (Directorio Activo) o imprimir automáticamente
+              etiquetas con QR en una Impresora de Etiquetas? Esas funciones están disponibles en la instalación de Visitas-QR en tus propios servidores.
+              Escríbenos a <a className="font-medium text-marca-700 hover:underline" href="mailto:contacto@mytics-ai.com?subject=Visitas-QR%20-%20Instalaci%C3%B3n%20local">contacto@mytics-ai.com</a>.</p>
+          </Tarjeta>
           {yo.rol === 'admin' && <DatosOrganizacion resumen={r} alGuardar={() => { cargar(); recargar() }} />}
         </div>
       </div>
@@ -127,7 +132,7 @@ function SolicitarPlan({ resumen, alEnviar }: { resumen: Resumen; alEnviar: () =
             <Campo etiqueta="Usuarios"><Entrada type="number" min={1} value={d.usuarios} onChange={set('usuarios')} placeholder="Ej.: 5" /></Campo>
             <Campo etiqueta="Sedes o sucursales"><Entrada type="number" min={1} value={d.sedes} onChange={set('sedes')} placeholder="Ej.: 2" /></Campo>
           </div>
-          <Campo etiqueta="Comentarios (opcional)"><AreaTexto rows={3} value={d.mensaje} onChange={set('mensaje')} placeholder="¿Cuántas visitas reciben al día? ¿Necesitan etiquetas impresas?" /></Campo>
+          <Campo etiqueta="Comentarios (opcional)"><AreaTexto rows={3} value={d.mensaje} onChange={set('mensaje')} placeholder="¿Cuántas visitas reciben al día? ¿Cuántas sedes tienen?" /></Campo>
           {error && <Aviso>{error}</Aviso>}
           <Boton cargando={estado === 'enviando'} className="w-full"><Send className="size-4" />Solicitar el plan completo</Boton>
         </form>

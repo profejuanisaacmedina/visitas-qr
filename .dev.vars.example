@@ -3,3 +3,5 @@
 # TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 # Permite el origen de Vite (http://localhost:5175) en las escrituras.
 DESARROLLO=true
+# Sin RESEND_API_KEY, en desarrollo el correo con el código de verificación se escribe en la consola de wrangler.
+# RESEND_API_KEY=re_...

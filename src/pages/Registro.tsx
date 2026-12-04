@@ -67,7 +67,7 @@ export default function Registro() {
       {fechaMinima && (
         <div className="mb-4"><Aviso tipo="info">
           <span className="inline-flex flex-wrap items-center gap-x-1.5"><Crown className="size-4" />En la demo puedes consultar las visitas de los últimos {DEMO.diasHistorial} días (hasta {DEMO.maxListado} por consulta).
-          El plan completo incluye todo el historial, el dashboard, la exportación a Excel y las etiquetas con QR. <Link to="/app/plan" className="font-semibold underline">Ver el plan completo</Link></span>
+          El plan completo incluye todo el historial, el dashboard, la exportación a Excel, usuarios y varias sedes. <Link to="/app/plan" className="font-semibold underline">Ver el plan completo</Link></span>
         </Aviso></div>
       )}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">

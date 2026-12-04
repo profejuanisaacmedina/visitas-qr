@@ -6,7 +6,7 @@ export function Marca({ claro, className, tam = 'md' }: { claro?: boolean; class
   const texto = { sm: 'text-lg', md: 'text-xl', lg: 'text-3xl' }[tam]
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <img src="/marca/logo.svg" alt="" className={cn(icono, 'shrink-0 drop-shadow-sm')} />
+      <img src={claro ? '/marca/logo-claro.svg' : '/marca/logo.svg'} alt="" className={cn(icono, 'shrink-0')} />
       <span className={cn('font-display font-bold tracking-tight', texto, claro ? 'text-white' : 'text-marca-950')}>
         Visitas<span className="texto-degradado">-QR</span>
       </span>
