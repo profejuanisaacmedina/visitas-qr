@@ -63,6 +63,34 @@ function conCabeceras(res: Response, esApi: boolean) {
   return r
 }
 
+/**
+ * Videos de la landing: responde las peticiones por rangos (206). Safari en iPhone no reproduce un video sin ellas,
+ * y los archivos estáticos que pasan por el Worker se entregan siempre completos.
+ */
+async function conRango(req: Request, res: Response): Promise<Response> {
+  if (res.status !== 200 || !res.body) return res
+  const rango = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('Range') ?? '')
+  if (!rango || (!rango[1] && !rango[2])) {
+    const r = new Response(res.body, res)
+    r.headers.set('Accept-Ranges', 'bytes')
+    return r
+  }
+  const datos = await res.arrayBuffer()
+  const total = datos.byteLength
+  // «bytes=-N» son los últimos N bytes
+  const inicio = rango[1] ? Number(rango[1]) : Math.max(0, total - Number(rango[2]))
+  const fin = rango[1] && rango[2] ? Math.min(Number(rango[2]), total - 1) : total - 1
+  if (inicio >= total || inicio > fin) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${total}`, 'Accept-Ranges': 'bytes' } })
+  }
+  const parte = datos.slice(inicio, fin + 1)
+  const cabeceras = new Headers(res.headers)
+  cabeceras.set('Accept-Ranges', 'bytes')
+  cabeceras.set('Content-Range', `bytes ${inicio}-${fin}/${total}`)
+  cabeceras.set('Content-Length', String(parte.byteLength))
+  return new Response(parte, { status: 206, headers: cabeceras })
+}
+
 /** Protección CSRF: las solicitudes que modifican datos deben venir del propio sitio y en JSON. */
 function mismoOrigen(req: Request, env: Env) {
   if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return true
@@ -99,7 +127,10 @@ export default {
   async fetch(req, env, ctx) {
     const { pathname } = new URL(req.url)
     const esApi = pathname === '/api' || pathname.startsWith('/api/')
-    if (!esApi) return conCabeceras(await env.ASSETS.fetch(req), false)
+    if (!esApi) {
+      const res = await env.ASSETS.fetch(req)
+      return conCabeceras(pathname.startsWith('/video/') ? await conRango(req, res) : res, false)
+    }
     if (!mismoOrigen(req, env)) return conCabeceras(Response.json({ error: 'Origen no permitido.' }, { status: 403 }), true)
     // Límite de tamaño (la foto viaja en el JSON del registro)
     if (Number(req.headers.get('Content-Length') ?? 0) > 6 * 1024 * 1024) {

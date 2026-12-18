@@ -10,6 +10,7 @@ import { cn } from '../components/ui'
 import { useSesion } from '../lib/sesion'
 import { ValorPlan } from '../components/ValorPlan'
 import Contacto from './Contacto'
+import { VideoPortada } from './VideoPortada'
 import { CONTACTO, contactarPor, PREGUNTAS } from './datos'
 
 const ENLACES = [['funciones', 'Funciones'], ['instalacion-local', 'Instalación local'], ['como-funciona', 'Cómo funciona'], ['planes', 'Planes'], ['preguntas', 'Preguntas'], ['contacto', 'Contacto']] as const
@@ -130,7 +131,7 @@ export default function Landing() {
               {['Sin tarjeta de crédito', 'Nada que instalar', 'Lista en un minuto'].map((t) => <li key={t} className="flex items-center gap-1.5"><Check className="size-4 text-cian" />{t}</li>)}
             </ul>
           </div>
-          <MaquetaRegistro />
+          <VideoPortada />
         </div>
       </section>
 
@@ -365,49 +366,6 @@ function Titulo({ kicker, titulo, texto }: { kicker: string; titulo: string; tex
       <p className="text-sm font-semibold uppercase tracking-widest text-marca-600">{kicker}</p>
       <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">{titulo}</h2>
       {texto && <p className="mt-5 text-lg text-slate-600">{texto}</p>}
-    </div>
-  )
-}
-
-/** Ilustración de la pantalla de registro: la cámara lee la cédula y el formulario se llena. */
-function MaquetaRegistro() {
-  return (
-    <div className="relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden>
-      <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 shadow-2xl shadow-black/40 backdrop-blur">
-        <div className="flex items-center gap-1.5 pb-3"><span className="size-2.5 rounded-full bg-rose-400/80" /><span className="size-2.5 rounded-full bg-amber-400/80" /><span className="size-2.5 rounded-full bg-emerald-400/80" />
-          <span className="ml-3 text-xs text-marca-200">Nueva visita</span></div>
-        <div className="grid gap-4 sm:grid-cols-[1fr_1.15fr]">
-          {/* Cámara con la cédula */}
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-gradient-to-br from-slate-700 to-slate-900 sm:aspect-auto">
-            <div className="absolute inset-4 rounded-lg bg-gradient-to-br from-sky-100 to-sky-200 p-2.5 shadow-lg">
-              <div className="flex h-full gap-2">
-                <div className="grid aspect-square h-[62%] grid-cols-5 grid-rows-5 gap-px rounded bg-white p-1">
-                  {Array.from({ length: 25 }, (_, i) => <span key={i} className={cn('rounded-[1px]', [0, 1, 3, 5, 6, 8, 12, 14, 16, 18, 19, 20, 22, 24].includes(i) ? 'bg-slate-900' : 'bg-transparent')} />)}
-                </div>
-                <div className="flex-1 space-y-1.5 pt-1">
-                  {[80, 60, 70, 45].map((w, i) => <div key={i} className="h-1.5 rounded bg-slate-500/40" style={{ width: `${w}%` }} />)}
-                </div>
-              </div>
-            </div>
-            <div className="absolute inset-x-2 h-0.5 bg-cian shadow-[0_0_14px_3px_rgba(34,211,238,0.7)]" style={{ animation: 'escaneo 2.6s ease-in-out infinite' }} />
-            <span className="absolute bottom-2 left-2 rounded-full bg-emerald-500/90 px-2 py-0.5 text-[10px] font-semibold text-white">Cédula leída ✓</span>
-          </div>
-          {/* Formulario lleno */}
-          <div className="space-y-2.5 text-xs">
-            {[['Documento', 'Cédula 8-123-4567'], ['Nombre', 'María Fernanda'], ['Apellidos', 'González Ríos'], ['Área', 'Recursos Humanos'], ['Motivo', 'Entrevista']].map(([k, v]) => (
-              <div key={k}><p className="text-[10px] uppercase tracking-wide text-marca-200/70">{k}</p><p className="mt-0.5 rounded-md bg-white/10 px-2.5 py-1.5 font-medium text-white">{v}</p></div>
-            ))}
-            <div className="degradado rounded-md py-2 text-center text-[13px] font-semibold text-white">Registrar visita</div>
-          </div>
-        </div>
-      </div>
-      <div className="absolute -bottom-6 -left-4 flex items-center gap-3 rounded-xl bg-white px-4 py-3 text-slate-800 shadow-xl sm:-left-8" style={{ animation: 'flotar 5s ease-in-out infinite' }}>
-        <span className="grid size-9 place-items-center rounded-lg bg-emerald-100 text-emerald-700"><UserCheck className="size-5" /></span>
-        <div><p className="text-xs text-slate-500">Adentro ahora</p><p className="font-display text-lg font-bold leading-none">23 visitantes</p></div>
-      </div>
-      <div className="absolute -right-3 -top-5 hidden items-center gap-2 rounded-xl bg-white px-3 py-2 text-slate-800 shadow-xl sm:flex" style={{ animation: 'flotar 6s ease-in-out 1s infinite' }}>
-        <Timer className="size-4 text-marca-600" /><span className="text-xs font-semibold">Registro en 5 segundos</span>
-      </div>
     </div>
   )
 }
